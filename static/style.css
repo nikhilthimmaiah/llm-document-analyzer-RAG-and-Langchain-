@@ -1,0 +1,326 @@
+body {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #a8e6cf, #dcedc1);
+    height: 100vh;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Main card */
+.login-container {
+    background-color: white;
+    padding: 30px;
+    width: 340px;
+    border-radius: 10px;
+    box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.1);
+
+    display: flex;
+    flex-direction: column;
+}
+
+/* Title at top */
+.login-title {
+    text-align: center;
+    color: #2e7d32;
+    margin-bottom: 20px;
+}
+
+/* Inputs */
+label {
+    font-weight: bold;
+}
+
+input {
+    width: 100%;
+    padding: 8px;
+    margin: 8px 0 15px 0;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+/* Button */
+button {
+    width: 100%;
+    padding: 10px;
+    background-color: #2e7d32;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #1b5e20;
+}
+
+/* Signup link */
+.signup-link {
+    margin-top: 20px;
+    text-align: center;
+}
+
+.signup-link a {
+    color: #2e7d32;
+    text-decoration: none;
+}
+
+.signup-link a:hover {
+    text-decoration: underline;
+}
+
+/* ================= DASHBOARD ================= */
+
+/* Dashboard container */
+.dashboard-container {
+    width: 800px;
+    padding: 40px;
+    text-align: center;
+}
+
+/* Subtitle */
+.dashboard-subtitle {
+    color: #555;
+    margin-top: -10px;
+    margin-bottom: 30px;
+    font-size: 15px;
+}
+
+/* Button container */
+.dashboard-buttons {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 50px;
+}
+
+/* FINAL CLEANED DASHBOARD BUTTON STYLE */
+.dash-btn {
+    background-color: #2e7d32;
+    color: white;
+    padding: 14px 22px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+    min-width: 220px;
+    text-align: center;
+    transition: background-color 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 18px;
+}
+
+.dash-btn:hover {
+    background-color: #1b5e20;
+}
+
+/* Logout button */
+.logout-btn {
+    background-color: #c62828 !important;
+}
+
+.logout-btn:hover {
+    background-color: #8e0000 !important;
+}
+
+/* Icon style */
+.icon {
+    font-size: 22px;
+}
+
+/* ================= UPLOAD PAGE ================= */
+
+.upload-container {
+    width: 650px;
+}
+
+.upload-desc {
+    text-align: center;
+    color: #555;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+/* Each upload block */
+.upload-section {
+    background-color: #f9f9f9;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.upload-section h4 {
+    margin-bottom: 5px;
+    color: #2e7d32;
+}
+
+.small-text {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 10px;
+}
+
+/* File input */
+input[type="file"] {
+    width: 100%;
+}
+
+/* Upload button */
+.upload-btn {
+    margin-top: 15px;
+    padding: 12px;
+    font-size: 15px;
+}
+
+/* Back link */
+.back-link {
+    margin-top: 20px;
+    text-align: center;
+}
+
+.back-link a {
+    color: #2e7d32;
+    text-decoration: none;
+}
+
+.back-link a:hover {
+    text-decoration: underline;
+}
+
+
+/* ================= ASK QUESTION PAGE (FIXED) ================= */
+
+.ask-page {
+    width: 100%;
+    max-width: 900px;
+    margin: auto;
+    text-align: center;
+}
+
+.ask-desc {
+    font-size: 14px;
+    color: #555;
+    margin-bottom: 30px;
+}
+
+/* Outer dark bar */
+.chat-input-wrapper {
+    display: flex;
+    align-items: center;
+    background-color: #2b2b2b;
+    border-radius: 40px;
+    padding: 12px;
+    gap: 10px;
+}
+
+/* Plus button */
+.plus-btn {
+    width: 42px;
+    height: 42px;
+    background-color: #444;
+    color: white;
+    border-radius: 50%;
+    font-size: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    position: relative;
+}
+
+.plus-btn:hover::after {
+    content: "Add Excel file";
+    position: absolute;
+    top: -32px;
+    background: black;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 5px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+/* Actual input field */
+.chat-input {
+    flex: 1;
+    background-color: white;
+    border: none;
+    outline: none;
+    padding: 14px 18px;
+    font-size: 16px;
+    border-radius: 30px;
+}
+
+/* Send arrow button */
+.send-btn {
+    width: 42px;
+    height: 42px;
+    background-color: #2e7d32;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    font-size: 18px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.send-btn:hover {
+    background-color: #1b5e20;
+}/* ================= ASK PAGE LAYOUT FIX ================= */
+
+
+/* ========== ASK PAGE FINAL CLEAN LAYOUT ========== */
+
+.ask-page {
+    width: 100%;
+    max-width: 900px;
+    margin: auto;
+    text-align: center;
+}
+
+/* Chat messages stay centered */
+.chat-messages {
+    max-width: 900px;
+    margin: 20px auto;
+    text-align: left;
+}
+
+/* Status line (Excel / AI thinking) */
+.chat-status {
+    max-width: 900px;
+    margin: 10px auto 20px auto;
+    font-size: 13px;
+    color: #2e7d32;
+    text-align: center;
+}
+
+/* Chat bar centered */
+.chat-input-wrapper {
+    margin: 20px auto;
+}
+
+/* Footer link centered */
+.chat-footer {
+    margin-top: 40px;
+    text-align: center;
+}
+/* Back link */
+.back-link {
+    margin-top: 40px;
+    text-align: center;
+}
+
+.back-link a {
+    color: #2e7d32;
+    text-decoration: none;
+}
+
+.back-link a:hover {
+    text-decoration: underline;
+}

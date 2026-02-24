@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Upload Documents</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="login-container upload-container">
+        <h2 class="login-title">Upload Files 📤</h2>
+
+        <p class="upload-desc">
+            Upload reference documents and question files to help the system
+            generate accurate answers.
+        </p>
+
+        
+        <form method="POST" action="/upload" enctype="multipart/form-data">
+
+    <!-- Reference Documents -->
+    <div class="upload-section">
+        <h4>📄 Reference Documents (PDF)</h4>
+        <p class="small-text">
+            Upload medical reports, guidelines, or reference documents.
+        </p>
+        <input type="file" name="pdf_file" accept=".pdf" multiple>
+    </div>
+
+    <!-- Question Files -->
+    <div class="upload-section">
+        <h4>📊 Question Files (Excel)</h4>
+        <p class="small-text">
+            Upload Excel Files containing a list of questions.
+        </p>
+        <input type="file" name="excel_file" accept=".xls,.xlsx" multiple>
+    </div>
+
+    <button type="submit" class="upload-btn">Upload Files</button>
+
+</form>
+
+
+        <p class="back-link">
+            <a href="/dashboard">⬅ Back to Dashboard</a>
+        </p>
+    </div>
+</body>
+</html>

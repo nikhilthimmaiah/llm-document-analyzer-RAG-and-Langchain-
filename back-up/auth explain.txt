@@ -1,0 +1,15 @@
+
+
+authentication management:
+
+
+
+ implemented authentication using Flask-Login with SQL Server as the backend. User passwords are securely hashed using Werkzeug. Sessions are handled via Flask-Login, and all protected routes require authentication.
+
+
+steps followed while designing project
+
+1)Created UI so that i know what to put in the back end and helped a lot in sql server design
+2)used flask to create the UI and Created approute so that everything is conncted
+3)for authentication again used flask flask login and made sure passwords are really safe using some imports
+4)connected sql server and frontend nd back end

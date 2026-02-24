@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.env
+venv/
+models/
+*.bin
+*.pt
+chroma_db/
+*.pth
+*.safetensors

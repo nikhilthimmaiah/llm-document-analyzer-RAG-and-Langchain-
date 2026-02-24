@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>History</title>
+     
+     
+       
+     <link rel="stylesheet" href="{{ url_for('static', filename='history.css') }}">
+</head>
+<body>
+
+
+<div class="history-layout">
+
+    <!-- LEFT PANEL -->
+    <div class="history-left">
+        <!--h3Historyh3-->
+        <div style="display:flex; align-items:center; gap:10px;">
+    <h3 style="margin:0;">History</h3>
+
+    <!-- Manual History button (current page) -->
+    <button disabled
+        style="padding:4px 10px; border-radius:6px; border:none; background:#2e7d32; color:white;">
+        Manual
+    </button>
+
+    <!-- Excel History button -->
+    <a href="/history/excel">
+        <button
+            style="padding:4px 10px; border-radius:6px; border:1px solid #ccc; background:#f5f5f5; cursor:pointer;">
+            Excel
+        </button>
+    </a>
+</div>
+
+        <select id="monthSelect">
+    <option value="">Select Month</option>
+    <option>January</option>
+    <option>February</option>
+    <option>March</option>
+    <option>April</option>
+    <option>May</option>
+    <option>June</option>
+    <option>July</option>
+    <option>August</option>
+    <option>September</option>
+    <option>October</option>
+    <option>November</option>
+    <option>December</option>
+</select>
+
+
+
+<select id="dateSelect">
+    <option value="">Select Date</option>
+    <option>1</option>
+    <option>2</option>
+    <option>3</option>
+    <option>4</option>
+    <option>5</option>
+    <option>6</option>
+    <option>7</option>
+    <option>8</option>
+    <option>9</option>
+    <option>10</option>
+    <option>11</option>
+    <option>12</option>
+    <option>13</option>
+    <option>14</option>
+    <option>15</option>
+    <option>16</option>
+    <option>17</option>
+    <option>18</option>
+    <option>19</option>
+    <option>20</option>
+    <option>21</option>
+    <option>22</option>
+    <option>23</option>
+    <option>24</option>
+    <option>25</option>
+    <option>26</option>
+    <option>27</option>
+    <option>28</option>
+    <option>29</option>
+    <option>30</option>
+    <option>31</option>
+</select>
+
+
+        
+
+        <div class="day-list">
+    <div class="day-item active">Monday</div>
+    <div class="day-item">Tuesday</div>
+    <div class="day-item">Wednesday</div>
+    <div class="day-item">Thursday</div>
+    <div class="day-item">Friday</div>
+    <div class="day-item">Saturday</div>
+    <div class="day-item">Sunday</div>
+</div>
+<hr style="margin:20px 0;">
+
+<h4 id="docsToggle" style="cursor:pointer;">
+  📂 Uploaded Documents
+</h4>
+
+<ul id="uploadedDocs" style="list-style:none; padding-left:0; display:none;">
+  <li>Loading...</li>
+</ul>
+
+</div>
+
+
+    <!-- RIGHT PANEL -->
+
+
+
+<div class="history-right">
+
+  <!-- Search bar -->
+  <div class="history-search">
+    <input
+      type="text"
+      id="historySearch"
+      placeholder="Search history..."
+    >
+  </div>
+
+  <!-- Dynamic content goes here -->
+  <div id="historyContent">
+    <h2>Monday</h2>
+  </div>
+
+  <div class="back-footer">
+    <a href="/dashboard">← Back to Dashboard</a>
+  </div>
+
+</div>
+
+
+
+
+
+<script>
+
+//color coding for confidence levels
+function getConfidenceColor(confidence) {
+    if (confidence >= 60) return "#15803d";   // green
+    if (confidence >= 40) return "#d97706";   // amber
+    return "#b91c1c";                         // red
+}
+
+
+const days = document.querySelectorAll(".day-item");
+//const rightPanel = document.querySelector(".history-right");
+const rightPanel = document.getElementById("historyContent");
+
+
+let historyData = [];
+
+let selectedMonth = "";
+let selectedDate = "";
+
+
+// 1️⃣ Load history once when page loads
+
+
+
+const monthSelect = document.getElementById("monthSelect");
+const dateSelect = document.getElementById("dateSelect");
+
+monthSelect.addEventListener("change", () => {
+  selectedMonth = monthSelect.value;
+  renderDay(document.querySelector(".day-item.active").textContent);
+});
+
+dateSelect.addEventListener("change", () => {
+  selectedDate = dateSelect.value;
+  renderDay(document.querySelector(".day-item.active").textContent);
+});
+
+fetch("/api/history")
+  .then(res => res.json())
+  .then(data => {
+    console.log("History API data:", data);
+    historyData = data;
+    renderDay("Monday"); // default
+  });
+
+
+
+
+
+fetch("/api/user/documents")
+  .then(res => res.json())
+  .then(docs => {
+    const list = document.getElementById("uploadedDocs");
+    list.innerHTML = "";
+
+    if (docs.length === 0) {
+      list.innerHTML = "<li>No documents uploaded</li>";
+      return;
+    }
+
+    docs.forEach(doc => {
+      const li = document.createElement("li");
+      li.textContent = "📄 " + doc;
+      li.style.marginBottom = "6px";
+      list.appendChild(li);
+    });
+  });
+
+
+
+
+  
+// 2️⃣ Handle day clicks
+days.forEach(day => {
+  day.addEventListener("click", () => {
+    days.forEach(d => d.classList.remove("active"));
+    day.classList.add("active");
+
+    renderDay(day.textContent);
+  });
+});
+
+// 3️⃣ Render history for a selected day
+function renderDay(dayName) {
+  rightPanel.innerHTML = `<h2>${dayName}</h2>`;
+
+  const filtered = historyData.filter(item => {
+  const dateObj = new Date(item.created_at);
+
+  const itemDay = dateObj.toLocaleDateString("en-US", {
+    weekday: "long"
+  });
+
+  const itemMonth = dateObj.toLocaleDateString("en-US", {
+    month: "long"
+  });
+
+  const itemDate = dateObj.getDate().toString();
+
+  // Day must always match
+  if (itemDay !== dayName) return false;
+
+  // If month selected, it must match
+  if (selectedMonth && itemMonth !== selectedMonth) return false;
+
+  // If date selected, it must match
+  if (selectedDate && itemDate !== selectedDate) return false;
+
+  return true;
+});
+
+   
+  if (filtered.length === 0) {
+    rightPanel.innerHTML += `<p>No history for this day.</p>`;
+    return;
+  }
+  filtered.forEach(item => {
+    let sourcesHtml = "";
+
+    if (item.sources && item.sources.length > 0) {
+      item.sources.forEach(src => {
+        sourcesHtml += `
+          <p style="margin-left:15px;">
+            📄 ${src.file} (Page ${src.page}) 
+          </p>
+        `;
+      });
+    }
+    const card = document.createElement("div");
+    card.className = "history-card";
+    const confidence = item.confidence ?? 0;
+    const confidenceColor = getConfidenceColor(confidence);
+    
+
+
+    card.innerHTML = `
+  <div class="card-header">
+    <p><b>Question:</b> ${item.question}</p>
+  </div>
+
+  <div class="card-body">
+    <p><b>Answer Source:</b> ${item.source}</p>
+    <p><b>Answer:</b> ${item.answer}</p>
+   
+    <p>
+<b>Confidence</b>
+<span style="color:${confidenceColor}; font-weight:600;">
+${confidence}%
+</span>
+</p>
+    ${sourcesHtml}
+  </div>
+`;
+
+
+  /*  card.innerHTML = `
+      <p><b>Answer Source:</b> ${item.Source}</p>
+      <p><b>Question:</b> ${item.question}</p>
+      <p><b>Answer:</b> ${item.answer}</p>
+      <p><b>Confidence:</b> ${item.confidence}%</p>
+      ${sourcesHtml}
+    `; */
+
+    rightPanel.appendChild(card);
+    const header = card.querySelector(".card-header");
+    const body = card.querySelector(".card-body");
+
+// collapsed by default
+    body.style.display = "none";
+
+    header.addEventListener("click", () => {
+    body.style.display = body.style.display === "none" ? "block" : "none";
+});
+
+  });
+}
+const docsToggle = document.getElementById("docsToggle");
+const docsList = document.getElementById("uploadedDocs");
+
+docsToggle.addEventListener("click", () => {
+  if (docsList.style.display === "none") {
+    docsList.style.display = "block";
+  } else {
+    docsList.style.display = "none";
+  }
+});
+
+
+
+
+
+const searchInput = document.getElementById("historySearch");
+
+searchInput.addEventListener("input", () => {
+  const query = searchInput.value.trim().toLowerCase();
+
+  if (!query) {
+    renderDay(document.querySelector(".day-item.active").textContent);
+    return;
+  }
+
+  rightPanel.innerHTML = `<h2>Search Results</h2>`;
+
+  const filtered = historyData.filter(item =>
+    (
+      item.question +
+      item.answer +
+      (item.source || "") +
+      (item.sources || []).map(s => s.file).join(" ")
+    ).toLowerCase().includes(query)
+  );
+
+  if (filtered.length === 0) {
+    rightPanel.innerHTML += `<p>No results found.</p>`;
+    return;
+  }
+
+  filtered.forEach(item => {
+    const confidence = item.confidence ?? 0;
+    const color = getConfidenceColor(confidence);
+
+    const card = document.createElement("div");
+    card.className = "history-card";
+    card.innerHTML = `
+      <div class="card-header">
+        <p><b>Question:</b> ${item.question}</p>
+      </div>
+      <div class="card-body">
+        <p><b>Answer:</b> ${item.answer}</p>
+        <p><b>Confidence:</b>
+          <span style="color:${color}; font-weight:600;">
+            ${confidence}%
+          </span>
+        </p>
+      </div>
+    `;
+
+    rightPanel.appendChild(card);
+
+    const body = card.querySelector(".card-body");
+    body.style.display = "none";
+
+    card.querySelector(".card-header").onclick = () => {
+      body.style.display = body.style.display === "none" ? "block" : "none";
+    };
+  });
+});
+
+
+
+
+</script>
+
+
+
+
+</body>
+</html>
+
+
+
+
+

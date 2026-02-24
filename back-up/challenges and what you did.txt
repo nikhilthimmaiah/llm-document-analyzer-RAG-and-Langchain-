@@ -1,0 +1,24 @@
+WHt i did?
+ for flask login , and how did i mange the session
+
+I used login_required and current_user.id , so that system and sql server knows who is using the current session
+
+4️⃣ Why User(UserMixin) exists
+
+They may ask this.
+
+Answer:
+
+“Flask-Login needs a User object to manage sessions. UserMixin provides default implementations like is_authenticated, get_id(), etc.”
+
+Challenges:
+
+The challenge that I actually faced was, first one was with Excel. So I initially didn't recognize or didn't know that when we are trying to fetch the user-specific documents or the PDFs, it should be actually fetched from the database itself. So what happened was when multiple users started uploading documents, yeah, it was going to the data folder that is present in drag pipeline, but I forgot that one row must also get into the database so that whenever retrieving the documents, it becomes easier. So that was the major problem that later I just discovered that, okay, Excel should also be present, the document should be present in your database, otherwise it becomes difficult. That's the first thing. And then the second one was authentication thing. Even though I had authenticated with the Flask that is login required, the problem again came with that is, it was not fetching the user-specific document because, for example, let's say user 1 uploads, let's say, three documents, since my Olama is running locally, every user logs in will be able to see the document plus the history. So that was the second thing. So I overcome this by again using the user-specific thing. And the second one was with the help of database thing.
+
+Overcame this by using user specific (current_user.id)
+
+and also at some point my left panel was not showing anything , evrn ho everything was working fine , but the front end was accepting the json files format while the backend was returning an array , so changes the array format into json format
+
+
+
+2)rag started running for the files that was uploaded earlier as well , because it was reading from DB and not from Session

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Excel Q&A</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='excel_qa.css') }}">
+</head>
+<body>
+
+<div class="excel-qa-container">
+
+    <!-- LEFT PANEL -->
+    <div class="excel-left">
+        <h3>📊 Excel Files</h3>
+        <ul class="excel-list" id="excelList"></ul>
+
+
+        <a href="/dashboard" class="back-link">⬅ Back to Dashboard</a>
+    </div>
+
+<!-- RIGHT PANEL -->
+<div class="excel-right">
+    <!-- Content will be injected dynamically by JavaScript -->
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+//alert("JS LOADED");
+/* ========== ELEMENTS ========== */
+const excelList = document.getElementById("excelList");
+const rightPanel = document.querySelector(".excel-right");
+
+console.log("excelList:", excelList);
+console.log("excelList HTML:", excelList ? excelList.outerHTML : "NULL");
+
+/* ========== LOAD EXCEL FILE LIST ========== */
+fetch("/api/excel/files", { credentials: "include" })
+  .then(res => res.json())
+  .then(files => {
+    excelList.innerHTML = "";
+
+    if (files.length === 0) {
+      excelList.innerHTML = "<li>No Excel files yet</li>";
+      return;
+    }
+
+    files.forEach((file, idx) => {
+      const li = document.createElement("li");
+      li.textContent = file;
+
+      if (idx === 0) li.classList.add("active");
+
+      li.addEventListener("click", () => {
+        document.querySelectorAll(".excel-list li")
+          .forEach(x => x.classList.remove("active"));
+        li.classList.add("active");
+        loadExcelAnswers(file);
+      });
+
+      excelList.appendChild(li);
+    });
+
+    loadExcelAnswers(files[0]);
+  });
+
+/* ========== LOAD EXCEL ANSWERS ========== */
+
+
+/* ========= LOAD EXCEL ANSWERS ========= */
+
+function loadExcelAnswers(fileName) {
+    fetch("/api/excel/process", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ file: fileName })
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        /* 1️⃣ FIRST render answers in UI */
+        renderAnswers(fileName, data.results);
+
+        /* 2️⃣ THEN autosave + attach questionId */
+        data.results.forEach((item, index) => {
+
+            fetch("/api/excel/save", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    excel_file: fileName,
+                    question: item.question,
+                    answer: item.answer,
+                    confidence: item.confidence,
+        
+                    sources: item.sources || []
+                })
+            })
+            .then(res => res.json())
+            .then(saveRes => {
+
+                /* 🔑 THIS NOW WORKS because DOM exists */
+                const block = document.querySelectorAll(".qa-block")[index];
+
+                if (block && saveRes.excel_question_id) {
+                    block.dataset.questionId = saveRes.excel_question_id;
+                    console.log(
+                        "AUTOSAVE OK → block", index,
+                        "questionId =", saveRes.excel_question_id
+                    );
+                } else {
+                    console.error("AUTOSAVE FAILED → block missing", index);
+                }
+
+            });
+
+        });
+
+    })
+    .catch(console.error);
+}
+
+function renderAnswers(fileName, results) {
+    rightPanel.innerHTML = `<h2>${fileName}</h2>`;
+
+    if (!results || results.length === 0) {
+        rightPanel.innerHTML += "<p>No answers found.</p>";
+        return;
+    }
+
+    results.forEach(item => {
+        
+
+    // ✅ ADD THIS BLOCK HERE (TOP OF LOOP)
+        let confidenceLevel = item.confidence_level;
+        let confidenceColor = item.confidence_color;
+
+        if (!confidenceLevel || !confidenceColor) {
+            const c = Number(item.confidence) || 0;
+
+            if (c >= 60) {
+                confidenceLevel = "HIGH";
+                confidenceColor = "green";
+            } else if (c >= 40) {
+                confidenceLevel = "MEDIUM";
+                confidenceColor = "#FFC107"; // amber
+            } else {
+                confidenceLevel = "LOW";
+                confidenceColor = "red";
+            }
+        }
+
+    // ---- existing code continues ----
+    
+        let sourcesHTML = "";
+        if (item.sources) {
+            item.sources.forEach(src => {
+                sourcesHTML += `
+                  <p class="source-item"
+                   data-file="${src.file}"
+                   data-page="${src.page}">
+                   📄 ${src.file} (Page ${src.page})
+                    </p>
+`;
+
+            });
+        }
+
+        const block = document.createElement("div");
+        block.className = "qa-block";
+        block.dataset.confidence = item.confidence;
+        block.dataset.cached = item.cached ? "true" : "false";
+
+        //block.dataset.answerId = item.answer_id;//add this line
+       // block.dataset.questionId = item.excel_question_id; // ✅ THIS IS KEY
+
+        block.innerHTML = `
+            <p><strong>Question:</strong> <span class="question-text">${item.question}</span></p>
+
+            <textarea class="qa-answer" readonly>${item.answer}</textarea>
+
+            <p class="qa-meta">
+  📊 Confidence:
+  <span style="color: ${confidenceColor}; font-weight: bold;">
+  ${confidenceLevel} (${item.confidence}%)
+</span>
+</p>
+            ${sourcesHTML}
+            <div class="qa-actions">
+                <button class="save-btn">✔ Save</button>
+                <button class="edit-btn">✏ Edit</button>
+            </div>
+        `;
+        const editBtn = block.querySelector(".edit-btn");
+        const textarea = block.querySelector(".qa-answer");
+
+     editBtn.addEventListener("click", () => {
+  // 🚫 Block edit for cached answers
+  if (block.dataset.cached === "true") {
+    console.log("Cached answer — edit blocked");
+    return;
+  }
+
+  textarea.removeAttribute("readonly");
+  textarea.focus();
+  block.dataset.edited = "true"; // mark as edited
+});
+
+
+
+        rightPanel.appendChild(block);
+    });
+}
+// ================= SAVE BUTTON HANDLER =================//
+document.addEventListener("click", function (e) {
+    if (!e.target.classList.contains("save-btn")) return;
+
+    const block = e.target.closest(".qa-block");
+    const answer = block.querySelector(".qa-answer").value.trim();
+
+    // 🚫 BLOCK SAVE FOR CACHED ANSWERS
+    if (block.dataset.cached === "true") {
+    console.log("Cached answer — save/update blocked");
+    return;
+}
+
+
+    // 🔹 IF user edited → call UPDATE
+    if (block.dataset.edited === "true") {
+
+        console.log("DEBUG block.dataset.questionId =", block.dataset.questionId);
+        console.log("DEBUG answer =", `"${answer}"`);
+        fetch("/api/excel/update", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                //answer_id: block.dataset.answerId,   // 🔑 original row
+                excel_question_id: block.dataset.questionId, // ✅ NOT answer_id
+                answer: answer
+            })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === "corrected_saved") {
+                block.querySelector(".qa-answer").setAttribute("readonly", true);
+                block.querySelector(".qa-meta").innerText = "📊 Confidence: 100%";
+                block.dataset.edited = "false";
+            }
+        });
+
+        return; // ⛔ stop here
+    }
+
+    // 🔹 ELSE → normal save (existing behavior)
+    const excelFile = document
+        .querySelector(".excel-list li.active")
+        .innerText.trim();
+
+    const question = block.querySelector(".question-text").innerText.trim();
+    const confidence = block.dataset.confidence;
+
+    const sources = [];
+    block.querySelectorAll(".source-item").forEach(el => {
+        sources.push({
+            file: el.dataset.file,
+            page: el.dataset.page
+        });
+    });
+
+    fetch("/api/excel/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            excel_file: excelFile,
+            question: question,
+            answer: answer,
+            confidence: confidence,
+            
+            sources: sources
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.status === "saved") {
+            block.dataset.questionId = data.excel_question_id; // ✅ THIS LINE
+            block.querySelector(".qa-answer").setAttribute("readonly", true);
+        }
+    });
+
+});
+});
+
+</script>
+
+
+
+</body>
+</html>

@@ -1,0 +1,85 @@
+/* ================= EXCEL Q&A PAGE ================= */
+
+.excel-qa-container {
+    display: flex;
+    height: 100vh;
+}
+
+/* Left panel */
+.excel-left {
+    width: 260px;
+    background: #ffffff;
+    padding: 20px;
+    border-right: 1px solid #ddd;
+}
+
+.excel-left h3 {
+    margin-bottom: 15px;
+}
+
+.excel-list {
+    list-style: none;
+    padding: 0;
+}
+
+.excel-list li {
+    padding: 8px;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+.excel-list li.active,
+.excel-list li:hover {
+    background: #e0f2f1;
+}
+
+/* Right panel */
+.excel-right {
+    flex: 1;
+    padding: 30px;
+    overflow-y: auto;
+}
+
+.qa-block {
+    background: #ffffff;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+}
+
+.qa-answer {
+    width: 100%;
+    height: 80px;
+    margin-top: 10px;
+}
+
+.qa-meta {
+    font-size: 13px;
+    color: #555;
+    margin-top: 8px;
+}
+
+.qa-actions {
+    margin-top: 12px;
+    display: flex;
+    gap: 10px;
+}
+
+.correct-btn {
+    background: #2e7d32;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.edit-btn {
+    background: #ffa726;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+}

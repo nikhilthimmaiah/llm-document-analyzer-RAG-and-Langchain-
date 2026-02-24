@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Ask a Question</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='ask(1).css') }}">
+
+    <style>
+        .chat-messages {
+            max-width: 900px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        .message {
+            margin-bottom: 22px;
+            line-height: 1.6;
+        }
+
+        .user-message {
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        .ai-actions {
+    display: flex;
+    justify-content: space-between; /* left & right */
+    gap: 12px;
+}
+
+.ai-actions button {
+    flex: 1;                 /* equal width */
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+
+        .ai-message {
+            background: #e9f7ef;
+            padding: 14px;
+            border-radius: 8px;
+        }
+
+        .ai-meta {
+            margin-top: 8px;
+            font-size: 0.9rem;
+        }
+
+        .ai-actions {
+            margin-top: 10px;
+            display: flex;
+            gap: 10px;
+        }
+
+        textarea.ai-edit-area {
+            width: 100%;
+            min-height: 120px;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="ask-page">
+    <h2 class="login-title">Ask a Question 💬</h2>
+    <p class="ask-desc">
+        Ask questions based on uploaded documents.
+    </p>
+
+    <!-- CHAT AREA -->
+    <div class="chat-messages" id="chatMessages"></div>
+
+    <!-- INPUT BAR -->
+    <div class="chat-input-wrapper">
+        <input type="text" class="chat-input" placeholder="Ask anything...">
+        <button class="send-btn">↑</button>
+    </div>
+
+    <p class="back-link">
+        <a href="/dashboard">⬅ Back to Dashboard</a>
+    </p>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const sendBtn = document.querySelector(".send-btn");
+    const input = document.querySelector(".chat-input");
+    const chatBox = document.getElementById("chatMessages");
+
+    sendBtn.addEventListener("click", askQuestion);
+    input.addEventListener("keypress", e => {
+        if (e.key === "Enter") askQuestion();
+    });
+
+    function askQuestion() {
+        const text = input.value.trim();
+        if (!text) return;
+
+        // USER MESSAGE
+        const userMsg = document.createElement("div");
+        userMsg.className = "message user-message";
+        userMsg.textContent = text;
+        chatBox.appendChild(userMsg);
+
+        input.value = "";
+
+        // AI PLACEHOLDER
+        const thinking = document.createElement("div");
+        thinking.className = "message ai-message";
+        thinking.textContent = "🤖 thinking...";
+
+//       
+
+
+
+        chatBox.appendChild(thinking);
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        fetch("/api/ask", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ question: text })
+        })
+        .then(res => res.json())
+        .then(data => {
+
+            chatBox.removeChild(thinking);
+
+            const aiMsg = document.createElement("div");
+            aiMsg.className = "message ai-message";
+
+            aiMsg.dataset.answerId = data.answer_id || "";
+aiMsg.dataset.cached = data.cached === true ? "true" : "false";
+
+
+           
+
+            let sourcesHTML = "";
+            if (data.sources && data.sources.length > 0) {
+                data.sources.forEach(src => {
+                    sourcesHTML += `📄 ${src.file} (Page ${src.page})<br>`;
+                });
+            }
+
+            let confidenceColor = data.confidence_color === "yellow"
+                ? "#d97706"
+                : data.confidence_color;
+
+            aiMsg.innerHTML = `
+                <div class="ai-answer-text">${data.answer}</div>
+
+                <textarea class="ai-edit-area" style="display:none;">${data.answer}</textarea>
+
+                <div class="ai-meta">
+                    ${sourcesHTML}
+                    📊 Confidence (${data.confidence_level}):
+                    <span style="color:${confidenceColor}; font-weight:600;">
+                        ${data.confidence}%
+                    </span>
+                </div>
+
+                <div class="ai-actions">
+                    <button class="edit-btn">✏️ Edit</button>
+                    <button class="save-btn" style="display:none;">✔ Save</button>
+                </div>
+            `;
+
+            chatBox.appendChild(aiMsg);
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            const editBtn = aiMsg.querySelector(".edit-btn");
+            const saveBtn = aiMsg.querySelector(".save-btn");
+            const answerDiv = aiMsg.querySelector(".ai-answer-text");
+            const editArea = aiMsg.querySelector(".ai-edit-area");
+
+            // ✏️ EDIT
+            editBtn.addEventListener("click", () => {
+
+        // 🚫 Block edit if cached
+        if (aiMsg.dataset.cached === "true") {
+            console.log("Cached answer — edit disabled");
+            return;
+        }
+
+        editArea.value = answerDiv.innerText;
+        answerDiv.style.display = "none";
+        editArea.style.display = "block";
+
+        editBtn.style.display = "none";
+        saveBtn.style.display = "inline-block";
+    });
+
+
+           saveBtn.addEventListener("click", () => {
+
+    if (aiMsg.dataset.cached === "true") {
+        console.log("Cached answer — save blocked");
+        return;
+    }
+
+    const updatedText = editArea.value.trim();
+    if (!updatedText || !aiMsg.dataset.answerId) return;
+
+    fetch("/api/answer/update", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            answer_id: aiMsg.dataset.answerId,
+            answer_text: updatedText
+        })
+    })
+    .then(res => res.json())
+    .then(res => {
+        if (res.status === "corrected_answer_saved") {
+
+            // ✅ Update answer text
+            answerDiv.textContent = updatedText;
+            answerDiv.style.display = "block";
+            editArea.style.display = "none";
+
+            // ✅ Force confidence = 100% (GREEN)
+            const metaDiv = aiMsg.querySelector(".ai-meta");
+            metaDiv.innerHTML = `
+                📊 Confidence (HIGH):
+                <span style="color:#15803d; font-weight:700;">
+                    100%
+                </span>
+            `;
+
+            saveBtn.style.display = "none";
+            editBtn.style.display = "inline-block";
+        }
+    });
+});
+
+
+        })
+        .catch(() => {
+            thinking.textContent = "❌ Error generating answer";
+        });
+    }
+});
+</script>
+
+</body>
+</html>
+
+

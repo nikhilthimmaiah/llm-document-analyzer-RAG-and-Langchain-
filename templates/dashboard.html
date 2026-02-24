@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="login-container dashboard-container">
+        <h2 class="login-title">Hi, <span id="username">User</span> 👋</h2>
+
+        <p class="dashboard-subtitle">
+            Welcome to your Health Document Assistant
+        </p>
+
+        <div class="dashboard-buttons">
+
+            <!-- Upload Documents -->
+            <a href="/upload" class="dash-btn">
+                📄 Upload Documents
+            </a>
+
+            <!-- Ask Question -->
+            <a href="/ask" class="dash-btn">
+                🤔 Ask a Question
+            </a>
+
+            <a href="/excel-qa" class="dash-btn">
+                 📊 Excel Q&A
+            </a>
+
+
+            <!-- View History -->
+            <a href="/history" class="dash-btn">
+                🕘 View History
+            </a>
+
+            <!-- Logout -->
+            <a href="/logout" class="dash-btn logout-btn">
+                🚪 Logout
+            </a>
+        </div>
+    </div>
+<script>
+    fetch("/api/current-user")
+  .then(res => res.json())
+  .then(data => {
+    document.getElementById("username").innerText = data.username;
+  });
+
+</script>
+</body>
+
+
+
+</html>

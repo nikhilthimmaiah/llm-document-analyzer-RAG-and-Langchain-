@@ -1,0 +1,122 @@
+/* ===== HISTORY PAGE LAYOUT ===== */
+
+.history-page {
+    display: flex;
+    height: 100vh;
+}
+
+/* LEFT PANEL */
+.history-sidebar {
+    width: 260px;
+    background-color: #ffffff;
+    padding: 20px;
+    border-right: 1px solid #ddd;
+}
+
+/* RIGHT PANEL */
+.history-content {
+    flex: 1;
+    padding: 30px;
+    overflow-y: auto;
+}
+/* ===== STEP 1: HISTORY CARDS ===== */
+
+.history-card {
+    background-color: #ffffff;
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    line-height: 1.6;
+}
+
+.history-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #555;
+    margin-bottom: 8px;
+}
+
+.history-card p {
+    margin: 6px 0;
+}
+/* ===== CLICKABLE HISTORY CARDS ===== */
+
+.history-card {
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.history-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.12);
+}
+
+/* Active (clicked) card */
+.history-card.active {
+    border: 2px solid #2e7d32;
+    background-color: #f6fff8;
+}
+/* ===== COLLAPSIBLE ANSWER ===== */
+
+.history-answer {
+    display: none;
+    margin-top: 10px;
+}
+
+/* Show answer when card is active */
+.history-card.active .history-answer {
+    display: block;
+}
+.answer-section {
+    background: #ffffff;
+    margin: 30px auto;
+    padding: 20px;
+    border-radius: 12px;
+    max-width: 900px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+}
+
+.answer-text {
+    margin-top: 12px;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.edit-answer {
+    width: 100%;
+    height: 140px;
+    margin-top: 12px;
+    padding: 10px;
+    font-size: 14px;
+}
+
+.answer-meta {
+    margin-top: 10px;
+    font-size: 13px;
+    color: #555;
+}
+
+.answer-actions {
+    margin-top: 15px;
+    display: flex;
+    gap: 10px;
+}
+
+.answer-actions button {
+    padding: 8px 14px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+}
+
+#edit-btn {
+    background: #ffa726;
+    color: white;
+}
+
+#save-btn {
+    background: #2e7d32;
+    color: white;
+}

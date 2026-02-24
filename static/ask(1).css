@@ -1,0 +1,73 @@
+/* ============================= */
+/* Answer Actions UI Fix */
+/* ============================= */
+
+.answer-section {
+    margin-top: 20px;
+}
+
+/* Space between answer text & buttons */
+.answer-text {
+    margin-bottom: 16px;
+    line-height: 1.6;
+}
+
+/* Action buttons container */
+.answer-actions {
+    display: flex;
+    gap: 12px;               /* SPACE between Edit & Save */
+    margin-top: 12px;
+}
+
+/* Edit & Save buttons */
+.answer-actions button {
+    padding: 6px 14px;       /* Smaller buttons */
+    font-size: 14px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+/* Edit button style */
+#edit-btn {
+    background-color: #0b778c;
+    color: #111010;
+}
+
+#edit-btn:hover {
+    background-color: #bbdefb;
+}
+
+/* Save button style */
+#save-btn {
+    background-color: #0b778c;
+    color: #111010;
+}
+
+#save-btn:hover {
+    background-color: #c8e6c9;
+}
+.answer-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.answer-actions button {
+    flex: 1;
+    padding: 10px 0;
+    font-weight: 600;
+}
+
+/* Keep card compact */
+.answer-text {
+    max-height: 140px;
+    overflow: hidden;
+}
+
+/* Editable area smaller */
+.edit-answer {
+    max-height: 140px;
+    resize: vertical;
+}
